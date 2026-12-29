@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Garson Paneli | Simitçi Fırın</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="panel.css" />
+</head>
+<body>
+  <p id="denemeNotu" class="deneme" hidden>Deneme modu: kayıtlar sadece bu tarayıcıda tutulur.</p>
+  <header class="panel-ust">
+    <img src="images/logo.webp" alt="" width="52" height="52" />
+    <h1>Garson Paneli</h1>
+    <nav><a id="yoneticiLink" href="yonetici.html" hidden>Yönetici paneli</a></nav>
+    <span id="kisiAdi"></span>
+    <button id="cikis" class="ikincil">Çıkış</button>
+  </header>
+  <main class="garson">
+    <div>
+      <section class="kutu">
+        <h2>Onay bekleyenler <span id="bekleyenSayi" class="rozet">0</span></h2>
+        <div id="bekleyenler"></div>
+      </section>
+      <section class="kutu">
+        <h2>Masalar</h2>
+        <div id="masalar" class="masalar"></div>
+        <p class="aciklama"><i class="nokta dolu"></i> Dolu <i class="nokta yeni"></i> Onay bekliyor <i class="nokta"></i> Boş</p>
+      </section>
+    </div>
+
+    <section id="masaDetay" class="kutu" tabindex="-1">
+      <h2 id="masaBaslik">Masa 1</h2>
+      <div id="hesap"></div>
+
+      <h3>Ürün ekle</h3>
+      <div class="arama">
+        <input id="urunAra" type="search" placeholder="Ürün ara…" aria-label="Ürün ara" />
+        <select id="urunKategori" aria-label="Kategori"></select>
+      </div>
+      <div id="urunler" class="urunler"></div>
+      <div id="taslak" class="taslak" hidden></div>
+    </section>
+  </main>
+
+  <div id="bildirim" class="bildirim" role="status"></div>
+  <script src="ayarlar.js"></script>
+  <script src="urunler.js"></script>
+  <script src="ortak.js"></script>
+  <script src="veri.js"></script>
+  <script src="panel.js"></script>
+  <script src="garson.js"></script>
+</body>
+</html>

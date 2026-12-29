@@ -2,7 +2,7 @@
    DURUM (STATE) VE SABİTLER
 ========================================================= */
 const state = {
-  products: [],
+  products: TUM_URUNLER,
   activeCategorySlug: "all",
   q: "",             // arama metni
   sort: "varsayilan" // sıralama seçimi
@@ -41,34 +41,8 @@ const POPULAR = [
 ];
 
 /* =========================================================
-   YARDIMCI FONKSİYONLAR
-========================================================= */
-// "Sıcak İçecekler" -> "sicak-icecekler"
-function slugify(s) {
-  return (s || "")
-    .normalize("NFD")                 // harf ile işaretini ayır (ş -> s + işaret)
-    .toLocaleLowerCase("tr")
-    .replace(/[\u0300-\u036f]/g, "")  // işaretleri sil
-    .replace(/ı/g, "i")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-}
-
-// 1200 -> "1.200 TL"
-function tl(sayi) {
-  return sayi.toLocaleString("tr-TR") + " TL";
-}
-
-/* =========================================================
    BAŞLANGIÇ
 ========================================================= */
-// Her ürüne sepet ve filtre için bir id ve kategori adresi ekle
-state.products = URUNLER.map(urun => ({
-  ...urun,
-  id: slugify(urun.kategori + " " + urun.ad),
-  katSlug: slugify(urun.kategori)
-}));
-
 document.getElementById("year").textContent = new Date().getFullYear();
 setupChipbar();
 initDrawer();
@@ -92,6 +66,13 @@ function router() {
   state.q = "";
   state.sort = "varsayilan";
   state.activeCategorySlug = (sayfa === "menu" && kategori) || "all";
+
+  // Masadaki karekod #/masa/5 adresini açar: masa seçili gelir
+  if (sayfa === "masa") {
+    masaSec(kategori);
+    location.replace("#/menu");
+    return;
+  }
 
   if (sayfa === "menu") renderMenu();
   else if (sayfa === "pasta-siparisi") renderPastaFormu();
@@ -282,6 +263,11 @@ function renderPastaFormu() {
 // Etiket + giriş kutusu + hata satırı
 function alan(id, etiket, giris) {
   return `<div class="alan"><label for="${id}">${etiket}</label>${giris}<small class="hata" id="${id}-hata"></small></div>`;
+}
+
+// Mesajı hazırlayıp WhatsApp'ı açar. Göndermek kullanıcıya kalır.
+function whatsappAc(mesaj) {
+  window.open(`https://wa.me/${WHATSAPP_NO}?text=${encodeURIComponent(mesaj)}`, "_blank", "noopener");
 }
 
 // Hatalı alanları { alanAdı: "mesaj" } olarak döndürür

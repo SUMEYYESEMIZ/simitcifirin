@@ -45,6 +45,7 @@
       <a href="#/menu">Menü</a>
       <a href="#/pasta-siparisi">Pasta Siparişi</a>
       <a href="#/contact">İletişim</a>
+      <a href="giris.html">Personel Girişi</a>
     </nav>
 
     <button id="sepetAc" class="btn small sepet-btn" aria-controls="sepetPanel" aria-expanded="false">
@@ -59,6 +60,7 @@
       <a href="#/menu">Menü</a>
       <a href="#/pasta-siparisi">Pasta Siparişi</a>
       <a href="#/contact">İletişim</a>
+      <a href="giris.html">Personel Girişi</a>
     </div>
     <div class="chip-list"></div>
   </nav>
@@ -75,12 +77,16 @@
       <h2>Sepetim</h2>
       <button id="sepetKapat" class="ikon-btn" aria-label="Sepeti kapat">×</button>
     </div>
+    <div id="siparisDurum" class="siparis-durum" role="status" hidden></div>
     <div id="sepetListe" class="sepet-liste"></div>
     <div class="sepet-alt">
+      <label for="masaNo">Masa numaran</label>
+      <select id="masaNo"><option value="">Masa seç</option></select>
       <label for="siparisNotu">Sipariş notu (isteğe bağlı)</label>
       <textarea id="siparisNotu" rows="2" maxlength="200" placeholder="Örn. simitler az pişmiş olsun"></textarea>
       <div class="sepet-toplam"><span>Toplam</span><strong id="sepetToplam">0 TL</strong></div>
-      <button id="siparisVer" class="btn">Siparişi WhatsApp'ta aç</button>
+      <p id="sepetHata" class="hata-kutu" role="alert"></p>
+      <button id="siparisVer" class="btn">Siparişi gönder</button>
       <button id="sepetBosalt" class="link-btn">Sepeti boşalt</button>
     </div>
   </aside>
@@ -94,7 +100,10 @@
   </footer>
 
   <!-- Sıra önemli: önce veriler, sonra sepet, en son uygulama -->
+  <script src="ayarlar.js"></script>
   <script src="urunler.js"></script>
+  <script src="ortak.js"></script>
+  <script src="veri.js"></script>
   <script src="sepet.js"></script>
   <script src="app.js"></script>
 </body>

@@ -1,0 +1,39 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function yonetici() {
+      return request.auth != null
+        && request.auth.token.email == 'yonetici@simitcifirin.com.tr';
+    }
+    function garson() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/personel/$(request.auth.uid))
+        && get(/databases/$(database)/documents/personel/$(request.auth.uid)).data.aktif == true;
+    }
+
+    // Giriş yapmamış müşteri sadece bu biçimde yeni sipariş açabilir
+    function musteriSiparisi(d) {
+      return d.keys().hasOnly(['masa', 'urunler', 'not', 'durum', 'kaynak', 'kapali', 'olusturma'])
+        && d.masa is int && d.masa >= 1 && d.masa <= 200
+        && d.urunler is list && d.urunler.size() >= 1 && d.urunler.size() <= 40
+        && d.not is string && d.not.size() <= 200
+        && d.durum == 'yeni' && d.kaynak == 'musteri' && d.kapali == false
+        && d.olusturma == request.time;
+    }
+
+    match /siparisler/{id} {
+      allow get: if true; // müşteri kendi siparişinin durumunu görsün
+      allow list: if yonetici() || garson();
+      allow create: if yonetici() || garson() || musteriSiparisi(request.resource.data);
+      // Garson hesabı kapanmış siparişi değiştiremez
+      allow update: if yonetici() || (garson() && resource.data.kapali == false);
+      allow delete: if yonetici();
+    }
+
+    match /personel/{uid} {
+      allow get: if yonetici() || (request.auth != null && request.auth.uid == uid);
+      allow list, create, update, delete: if yonetici();
+    }
+  }
+}

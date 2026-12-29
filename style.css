@@ -288,3 +288,8 @@ h1,h2,h3,p{ overflow-wrap:break-word; }
 @media (prefers-reduced-motion:reduce){ *{ transition:none !important; } }
 .chipbar{ max-width:1180px; padding:0 16px; }
 @media (max-width:768px){ .header{ padding:12px !important; } }
+.sepet-alt select{ font:inherit; padding:12px 14px; border:1px solid #b9cfc5; border-radius:12px; background:#fff; color:var(--text); }
+.btn:disabled{ opacity:.55; cursor:not-allowed; }
+.siparis-durum{ margin:14px 18px 0; padding:12px 14px; border-radius:12px; background:#EAF6EF; color:#1f3d31; line-height:1.5; }
+.hata-kutu{ margin:0; color:#b3261e; }
+.hata-kutu:empty{ display:none; }

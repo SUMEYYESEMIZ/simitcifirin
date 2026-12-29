@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Personel Girişi | Simitçi Fırın</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="panel.css" />
+</head>
+<body>
+  <main class="giris">
+    <img src="images/logo.webp" alt="" width="120" height="120" />
+    <h1>Personel Girişi</h1>
+    <form id="girisForm" class="form-kart" novalidate>
+      <fieldset class="rol-sec">
+        <legend>Giriş türü</legend>
+        <label><input type="radio" name="rol" value="garson" checked /> <span>Garson</span></label>
+        <label><input type="radio" name="rol" value="yonetici" /> <span>Yönetici</span></label>
+      </fieldset>
+      <div class="alan">
+        <label for="ad">İsim</label>
+        <input id="ad" name="ad" autocomplete="username" autocapitalize="none" />
+      </div>
+      <div class="alan">
+        <label for="sifre">Şifre</label>
+        <input id="sifre" name="sifre" type="password" autocomplete="current-password" />
+      </div>
+      <p id="girisHata" class="hata-kutu" role="alert"></p>
+      <button class="btn" type="submit">Giriş yap</button>
+    </form>
+    <div id="denemeBilgi" class="deneme-bilgi" hidden>
+      <strong>Deneme modu</strong>
+      <span>Garson: <code>garson</code> / <code>garson123</code></span>
+      <span>Yönetici: <code>yonetici</code> / <code>yonetici123</code></span>
+    </div>
+    <a class="geri" href="index.html">Müşteri menüsüne dön</a>
+  </main>
+
+  <div id="bildirim" class="bildirim" role="status"></div>
+  <script src="ayarlar.js"></script>
+  <script src="urunler.js"></script>
+  <script src="ortak.js"></script>
+  <script src="veri.js"></script>
+  <script src="giris.js"></script>
+</body>
+</html>
