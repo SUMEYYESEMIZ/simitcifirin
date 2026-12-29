@@ -30,10 +30,9 @@ function el(id) {
   return document.getElementById(id);
 }
 
-function masaSecenekleri(secili) {
-  return Array.from({ length: MASA_SAYISI }, (_, i) => i + 1)
-    .map(no => `<option value="${no}" ${no === Number(secili) ? "selected" : ""}>Masa ${no}</option>`)
-    .join("");
+// Listeden kaldırılmış bir masada eski sipariş kaldıysa numarasıyla gösterilir
+function masaAdi(no) {
+  return MASALAR.find(m => m.no === no)?.ad || `Masa ${no}`;
 }
 
 /* ---------- Ürünler: her birine id ve kategori adresi ekle ---------- */

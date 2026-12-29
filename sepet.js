@@ -93,7 +93,7 @@ function kayitYaz(anahtar, deger) {
 }
 
 function masaSec(no) {
-  const gecerli = Number(no) >= 1 && Number(no) <= MASA_SAYISI;
+  const gecerli = MASALAR.some(m => m.no === Number(no) && !m.gizli);
   el("masaNo").value = gecerli ? String(Number(no)) : "";
   kayitYaz(MASA_ANAHTARI, el("masaNo").value);
 }
@@ -138,7 +138,7 @@ async function siparisiTakipEt(id) {
     kutu.hidden = !siparis || siparis.sonuc === "odendi";
     if (kutu.hidden) return;
     const durum = siparis.sonuc === "iptal" ? "İptal edildi" : DURUMLAR[siparis.durum];
-    kutu.innerHTML = `<strong>Son siparişin: ${durum}</strong><br>Masa ${kacis(siparis.masa)}, ${tl(tutar(siparis))}`;
+    kutu.innerHTML = `<strong>Son siparişin: ${durum}</strong><br>${kacis(masaAdi(siparis.masa))}, ${tl(tutar(siparis))}`;
   }, hata => console.error(hata));
 }
 
@@ -160,7 +160,8 @@ function sepetiBaslat() {
   document.getElementById("sepetAc").addEventListener("click", () => sepetPaneli(true));
   document.getElementById("sepetKapat").addEventListener("click", () => sepetPaneli(false));
   document.getElementById("siparisVer").addEventListener("click", siparisGonder);
-  el("masaNo").insertAdjacentHTML("beforeend", masaSecenekleri());
+  el("masaNo").insertAdjacentHTML("beforeend",
+    MASALAR.filter(m => !m.gizli).map(m => `<option value="${m.no}">${m.ad}</option>`).join(""));
   masaSec(kayitOku(MASA_ANAHTARI));
   el("masaNo").addEventListener("change", e => {
     masaSec(e.target.value);

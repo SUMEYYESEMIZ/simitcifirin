@@ -22,7 +22,7 @@ Müşteri gönderir → garson onaylar → hazırlanır → servis edilir → he
 | `panel.js` | İki panelin ortak oturum kontrolü |
 | `veri.js` | Veritabanı işlemleri |
 | `ortak.js` | Ortak yardımcı fonksiyonlar |
-| `ayarlar.js` | Masa sayısı ve Firebase bilgileri |
+| `ayarlar.js` | Masalar ve Firebase bilgileri |
 | `urunler.js` | Ürün listesi |
 | `firestore.rules` | Kimin hangi veriye erişebileceği |
 | `style.css`, `panel.css` | Görünüm |

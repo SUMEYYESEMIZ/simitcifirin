@@ -3,47 +3,65 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Garson Paneli | Simitçi Fırın</title>
+  <title>Garson | Simitçi Fırın</title>
   <meta name="robots" content="noindex" />
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png" />
-  <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="panel.css" />
 </head>
-<body>
-  <p id="denemeNotu" class="deneme" hidden>Deneme modu: kayıtlar sadece bu tarayıcıda tutulur.</p>
-  <header class="panel-ust">
-    <img src="images/logo.webp" alt="" width="52" height="52" />
-    <h1>Garson Paneli</h1>
-    <nav><a id="yoneticiLink" href="yonetici.html" hidden>Yönetici paneli</a></nav>
+<body class="panel">
+  <header class="ust">
+    <span class="marka">Simitçi Fırın</span>
+    <nav aria-label="Panel menüsü">
+      <a href="#masalar" data-sekme="masalar">Masalar</a>
+      <a href="#siparisler" data-sekme="siparisler">Siparişler <b id="bekleyenSayi" hidden></b></a>
+      <a id="yoneticiLink" href="yonetici.html" hidden>Raporlar</a>
+    </nav>
+    <span id="denemeNotu" class="deneme" hidden>Deneme modu</span>
+    <time id="saat"></time>
     <span id="kisiAdi"></span>
-    <button id="cikis" class="ikincil">Çıkış</button>
+    <button id="cikis">Çıkış</button>
   </header>
-  <main class="garson">
-    <div>
-      <section class="kutu">
-        <h2>Onay bekleyenler <span id="bekleyenSayi" class="rozet">0</span></h2>
-        <div id="bekleyenler"></div>
-      </section>
-      <section class="kutu">
-        <h2>Masalar</h2>
-        <div id="masalar" class="masalar"></div>
-        <p class="aciklama"><i class="nokta dolu"></i> Dolu <i class="nokta yeni"></i> Onay bekliyor <i class="nokta"></i> Boş</p>
-      </section>
-    </div>
 
-    <section id="masaDetay" class="kutu" tabindex="-1">
-      <h2 id="masaBaslik">Masa 1</h2>
-      <div id="hesap"></div>
-
-      <h3>Ürün ekle</h3>
-      <div class="arama">
-        <input id="urunAra" type="search" placeholder="Ürün ara…" aria-label="Ürün ara" />
-        <select id="urunKategori" aria-label="Kategori"></select>
-      </div>
-      <div id="urunler" class="urunler"></div>
-      <div id="taslak" class="taslak" hidden></div>
-    </section>
+  <!-- 1) MASA PLANI -->
+  <main id="masalar" class="ekran">
+    <div id="suzgec" class="suzgec" role="group" aria-label="Masaları süz"></div>
+    <div id="masaPlani" class="masa-plani"></div>
   </main>
+
+  <!-- 2) BÜTÜN AÇIK SİPARİŞLER -->
+  <main id="siparisler" class="ekran" hidden>
+    <div id="siparisSutunlari" class="siparis-sutunlari"></div>
+  </main>
+
+  <!-- 3) SEÇİLEN MASA -->
+  <main id="masa" class="masa-ekrani" hidden>
+    <nav id="kategoriler" class="kategoriler" aria-label="Kategoriler"></nav>
+    <section class="urun-alani" aria-label="Ürünler">
+      <input id="urunAra" type="search" placeholder="Bütün menüde ara" aria-label="Bütün menüde ara" />
+      <div id="urunler" class="urunler"></div>
+    </section>
+    <aside id="adisyon" class="adisyon" aria-label="Adisyon">
+      <div class="adisyon-ust">
+        <h1 id="masaBaslik"></h1>
+        <a href="#masalar">Masalara dön</a>
+      </div>
+      <div id="adisyonListe" class="adisyon-liste"></div>
+      <div id="taslak" class="taslak" hidden>
+        <h2>Yeni eklenecekler</h2>
+        <div id="taslakListe"></div>
+        <input id="taslakNot" maxlength="200" placeholder="Mutfağa not" aria-label="Mutfağa not" />
+        <button class="ana-dugme" data-islem="ekle">Siparişi gönder</button>
+      </div>
+      <div id="adisyonAlt" class="adisyon-alt"></div>
+    </aside>
+    <a href="#adisyon" id="adisyonaGit" class="adisyona-git"></a>
+  </main>
+
+  <dialog id="pencere" class="pencere" aria-labelledby="pencereBaslik">
+    <h2 id="pencereBaslik"></h2>
+    <p id="pencereMetin"></p>
+    <div id="pencereDugmeler" class="pencere-dugmeler"></div>
+  </dialog>
 
   <div id="bildirim" class="bildirim" role="status"></div>
   <script src="ayarlar.js"></script>

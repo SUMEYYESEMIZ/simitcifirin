@@ -200,7 +200,7 @@ function denemeVerisi() {
               .filter((u, n, hepsi) => hepsi.indexOf(u) === n)
               .map(u => ({ id: u.id, ad: u.ad, kategori: u.kategori, fiyat: u.fiyat, adet: 1 + rastgele(3) }));
             v.siparisler.push({
-              id: crypto.randomUUID(), adisyon: crypto.randomUUID(), masa: 1 + rastgele(MASA_SAYISI), urunler,
+              id: crypto.randomUUID(), adisyon: crypto.randomUUID(), masa: MASALAR[rastgele(MASALAR.length)].no, urunler,
               not: "", durum: "servis", kaynak: rastgele(3) ? "musteri" : "garson", garson: "Garson", kapali: true,
               sonuc: rastgele(20) ? "odendi" : "iptal", odeme: rastgele(3) ? "kart" : "nakit",
               olusturma: t - 40 * 60000, kapanis: t.getTime()

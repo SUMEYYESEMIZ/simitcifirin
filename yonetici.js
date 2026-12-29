@@ -2,7 +2,8 @@
    YÖNETİCİ PANELİ
    Rapor, hesabı kapanan siparişlerden hesaplanır.
 ========================================================= */
-let haftalik = [];              // seçili günle biten 7 günün kapanan siparişleri
+let haftalik = [];              // hafta şeridindeki günlerin kapanan siparişleri
+let haftaSonu;                  // hafta şeridinin son günü
 let acik = [];                  // hâlâ açık olan hesaplar
 let gun = gunBasi(new Date());  // raporun günü
 let dinlemeyiBirak = () => {};
@@ -16,32 +17,49 @@ function isoGun(t) {
 const gununKayitlari = t => haftalik.filter(s => s.kapanis >= t && s.kapanis < gunEkle(t, 1));
 const odenenler = liste => liste.filter(s => s.sonuc === "odendi");
 
+const SEKMELER = ["ozet", "urunler", "siparisler", "garsonlar"];
+
 paneliAc(["yonetici"], () => {
-  el("onceki").addEventListener("click", () => gunuSec(gunEkle(gun, -1)));
-  el("sonraki").addEventListener("click", () => gunuSec(gunEkle(gun, 1)));
   el("bugun").addEventListener("click", () => gunuSec(gunBasi(new Date())));
   el("tarih").addEventListener("change", e => {
     if (e.target.value) gunuSec(new Date(e.target.value + "T00:00"));
+  });
+  el("hafta").addEventListener("click", e => {
+    const dugme = e.target.closest("[data-gun]");
+    if (dugme) gunuSec(new Date(dugme.dataset.gun + "T00:00"));
   });
   el("csv").addEventListener("click", csvIndir);
   el("yazdir").addEventListener("click", () => print());
   el("ornek").hidden = !DENEME_MODU;
   el("ornek").addEventListener("click", () => dene(() => veri.ornekSatisEkle(), "Rastgele örnek satışlar eklendi"));
+  window.addEventListener("hashchange", sekmeyiAc);
+  sekmeyiAc();
   personeliBaslat();
 
   gunuSec(gun);
-  veri.acikSiparisler(liste => { acik = liste; ozetiCiz(); }, izlemeHatasi);
+  veri.acikSiparisler(liste => { acik = liste; kasayiCiz(); }, izlemeHatasi);
 });
+
+function sekmeyiAc() {
+  const istenen = location.hash.slice(1);
+  const sekme = SEKMELER.includes(istenen) ? istenen : "ozet";
+  SEKMELER.forEach(s => { el(s).hidden = s !== sekme; });
+  sekmeyiIsaretle(sekme);
+  window.scrollTo(0, 0);
+}
 
 function gunuSec(yeni) {
   gun = yeni;
-  haftalik = [];
   el("tarih").value = isoGun(gun);
   el("tarih").max = isoGun(new Date());
-  el("sonraki").disabled = gun >= gunBasi(new Date());
-  el("raporBaslik").textContent = gun.toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric", weekday: "long" });
+  el("raporBaslik").textContent = gun.toLocaleDateString("tr-TR", { day: "numeric", month: "long", weekday: "long" });
+
+  // Hafta şeridi bugünle biter; daha eski bir gün seçilirse o günle biter
+  const bugun = gunBasi(new Date());
+  haftaSonu = gun < gunEkle(bugun, -6) ? gun : bugun;
   dinlemeyiBirak();
-  dinlemeyiBirak = veri.kapananlar(gunEkle(gun, -6).getTime(), gunEkle(gun, 1).getTime(), liste => {
+  // Şeritteki 7 gün ve ilk günü kıyaslamak için bir önceki gün
+  dinlemeyiBirak = veri.kapananlar(gunEkle(haftaSonu, -7).getTime(), gunEkle(haftaSonu, 1).getTime(), liste => {
     haftalik = liste;
     raporuCiz();
   }, izlemeHatasi);
@@ -67,96 +85,110 @@ function raporuCiz() {
   const kalemler = satis.flatMap(satirlar);
   const kalemTutar = u => u.fiyat * u.adet;
 
-  ozetiCiz();
+  haftayiCiz();
+  kasayiCiz();
 
-  // Saatlik grafik: çalışma saatleri 05-23, dışında satış varsa o saat de eklenir
+  // Çalışma saatleri 05-23; dışında satış varsa o saat de eklenir
   const saatler = Array.from({ length: 24 }, (_, s) => ({
     etiket: String(s).padStart(2, "0"),
-    ipucu: `${String(s).padStart(2, "0")}:00`,
     deger: toplamTutar(satis.filter(x => new Date(x.kapanis).getHours() === s))
   })).filter((s, i) => i >= 5 || s.deger > 0);
-  el("saatlik").innerHTML = sutunGrafik(saatler);
+  el("saatlik").innerHTML = saatGrafigi(saatler);
 
-  el("haftalik").innerHTML = sutunGrafik(Array.from({ length: 7 }, (_, i) => {
-    const t = gunEkle(gun, i - 6);
-    return {
-      etiket: t.toLocaleDateString("tr-TR", { weekday: "short" }),
-      ipucu: t.toLocaleDateString("tr-TR", { day: "numeric", month: "long" }),
-      deger: toplamTutar(odenenler(gununKayitlari(t)))
-    };
-  }), true);
+  const kategoriler = grupla(kalemler, u => u.kategori, u => u.adet, kalemTutar);
+  const urunler = grupla(kalemler, u => u.kategori + "|" + u.ad, u => u.adet, kalemTutar)
+    .map(g => { const [kategori, ad] = g.ad.split("|"); return { ...g, kategori, ad }; });
 
-  const toplam = toplamTutar(satis);
-  const pay = g => toplam ? `%${Math.round(g.tutar / toplam * 100)}` : "";
-  el("urunTablo").innerHTML = tablo(["Ürün", "Adet", "Tutar"],
-    grupla(kalemler, u => u.kategori + "|" + u.ad, u => u.adet, kalemTutar).map(g => {
-      const [kategori, ad] = g.ad.split("|");
-      return [`${kacis(ad)}<small>${kacis(kategori)}</small>`, g.adet, tl(g.tutar)];
-    }));
-  el("kategoriTablo").innerHTML = tablo(["Kategori", "Adet", "Tutar", "Pay"],
-    grupla(kalemler, u => u.kategori, u => u.adet, kalemTutar).map(g => [kacis(g.ad), g.adet, tl(g.tutar), pay(g)]));
-  el("odemeTablo").innerHTML = tablo(["Ödeme", "Sipariş", "Tutar", "Pay"],
-    grupla(satis, s => s.odeme === "nakit" ? "Nakit" : "Kart", () => 1, tutar).map(g => [g.ad, g.adet, tl(g.tutar), pay(g)]));
+  el("kategoriTablo").innerHTML = cizgiliListe(kategoriler, "tutar", g => tl(g.tutar));
+  el("enCok").innerHTML = cizgiliListe([...urunler].sort((a, b) => b.adet - a.adet).slice(0, 10), "adet", g => `${g.adet} adet`);
+
+  el("urunTablo").innerHTML = tablo(["Ürün", "Kategori", "Adet", "Tutar"],
+    urunler.map(g => [kacis(g.ad), kacis(g.kategori), g.adet, tl(g.tutar)]), 2);
   el("garsonTablo").innerHTML = tablo(["Garson", "Sipariş", "Tutar"],
-    grupla(satis, s => s.garson, () => 1, tutar).map(g => [kacis(g.ad), g.adet, tl(g.tutar)]));
-
-  el("siparisTablo").innerHTML = tablo(["Saat", "Masa", "Ürünler", "Garson", "Sonuç", "Tutar"],
+    grupla(satis, s => s.garson, () => 1, tutar).map(g => [kacis(g.ad), g.adet, tl(g.tutar)]), 1);
+  el("siparisTablo").innerHTML = tablo(["Saat", "Masa", "Ürünler", "Garson", "Ödeme", "Tutar"],
     [...kayitlar].sort((a, b) => b.kapanis - a.kapanis).map(s => [
-      saat(s.kapanis), kacis(s.masa),
-      satirlar(s).map(u => `${u.adet} x ${kacis(u.ad)}`).join(", "),
-      kacis(s.garson), sonucMetni(s), tl(tutar(s))
-    ]));
+      saat(s.kapanis), kacis(masaAdi(s.masa)),
+      satirlar(s).map(u => `${u.adet} ${kacis(u.ad)}`).join(", "),
+      kacis(s.garson), sonucMetni(s),
+      s.sonuc === "iptal" ? `<s>${tl(tutar(s))}</s>` : tl(tutar(s))
+    ]), 5);
 }
 
 function sonucMetni(s) {
   return s.sonuc === "iptal" ? "İptal" : s.odeme === "nakit" ? "Nakit" : "Kart";
 }
 
-function ozetiCiz() {
+/* ---------- Hafta şeridi ---------- */
+function haftayiCiz() {
+  const gunler = Array.from({ length: 7 }, (_, i) => gunEkle(haftaSonu, i - 6));
+  const ciro = t => toplamTutar(odenenler(gununKayitlari(t)));
+  const enBuyuk = Math.max(1, ...gunler.map(ciro));
+  el("hafta").innerHTML = gunler.map(t => `
+    <button data-gun="${isoGun(t)}" aria-pressed="${isoGun(t) === isoGun(gun)}">
+      <span class="hafta-alan"><i style="height:${ciro(t) / enBuyuk * 100}%"></i></span>
+      <span>${t.toLocaleDateString("tr-TR", { day: "numeric", weekday: "short" })}</span>
+      <strong>${tl(ciro(t))}</strong>
+    </button>`).join("");
+}
+
+/* ---------- Kasa: günün parası nereden geldi ---------- */
+function kasayiCiz() {
   const kayitlar = gununKayitlari(gun);
   const satis = odenenler(kayitlar);
   const iptal = kayitlar.filter(s => s.sonuc === "iptal");
   const ciro = toplamTutar(satis);
-  const dun = toplamTutar(odenenler(gununKayitlari(gunEkle(gun, -1))));
+  const onceki = toplamTutar(odenenler(gununKayitlari(gunEkle(gun, -1))));
   const hesap = new Set(satis.map(s => s.adisyon)).size;
   const urun = satis.flatMap(satirlar).reduce((t, u) => t + u.adet, 0);
-  const fark = dun ? Math.round((ciro - dun) / dun * 100) : null;
+  const odeme = tur => tl(toplamTutar(satis.filter(s => s.odeme === tur)));
+  const fark = onceki ? Math.round((ciro - onceki) / onceki * 100) : 0;
+  const kiyas = !onceki ? "" : fark === 0 ? "Bir önceki günle aynı."
+    : `Bir önceki günden %${Math.abs(fark)} ${fark > 0 ? "fazla" : "az"}.`;
 
-  const kutular = [
-    ["Ciro", tl(ciro), fark === null ? "Önceki gün satış yok" : `Önceki güne göre %${Math.abs(fark)} ${fark >= 0 ? "artış" : "düşüş"}`],
-    ["Kapanan hesap", hesap, `${satis.length} sipariş`],
-    ["Ortalama hesap", tl(hesap ? Math.round(ciro / hesap) : 0), "Hesap başına"],
-    ["Satılan ürün", urun, "Adet"],
-    ["İptal", iptal.length, tl(toplamTutar(iptal))]
+  const kalemler = [
+    ["Nakit", odeme("nakit")],
+    ["Kart", odeme("kart")],
+    ["Hesap başına", tl(hesap ? Math.round(ciro / hesap) : 0)],
+    [`İptal (${iptal.length} sipariş)`, tl(toplamTutar(iptal))]
   ];
-  // Açık hesaplar şu ana aittir, geçmiş günde gösterilmez
-  if (gun.getTime() === gunBasi(new Date()).getTime()) {
-    kutular.push(["Açık hesap", tl(toplamTutar(acik)), `${new Set(acik.map(s => s.masa)).size} masa, ciroya dahil değil`]);
+  // Açık masalar şu ana aittir, geçmiş günde gösterilmez
+  if (isoGun(gun) === isoGun(new Date())) {
+    kalemler.push([`Henüz ödenmeyen (${new Set(acik.map(s => s.masa)).size} masa)`, tl(toplamTutar(acik))]);
   }
-  el("ozet").innerHTML = kutular.map(([ad, deger, alt]) =>
-    `<div><span>${ad}</span><strong>${deger}</strong><small>${alt}</small></div>`).join("");
+  el("kasa").innerHTML = `
+    <div class="ciro"><h2>Ciro</h2><strong>${tl(ciro)}</strong>
+      <p>${hesap} hesap kapandı, ${urun} ürün satıldı. ${kiyas}</p></div>
+    <dl>${kalemler.map(([ad, deger]) => `<div><dt>${ad}</dt><dd>${deger}</dd></div>`).join("")}</dl>`;
 }
 
-/* ---------- Grafik ve tablo ---------- */
-function sutunGrafik(veriler, degerleriYaz) {
+/* ---------- Grafik, liste ve tablo ---------- */
+const BOS = `<p class="bos">Bu gün kapanan hesap yok.</p>`;
+
+function saatGrafigi(veriler) {
   const enBuyuk = Math.max(...veriler.map(v => v.deger));
-  if (!enBuyuk) return `<p class="bos">Bu dönemde satış yok.</p>`;
-  const enBuyukSira = veriler.findIndex(v => v.deger === enBuyuk);
-  return `<div class="grafik">${veriler.map((v, i) => `
-    <div class="sutun" tabindex="0" aria-label="${v.ipucu}: ${tl(v.deger)}">
-      <span class="ipucu">${v.ipucu}<br><b>${tl(v.deger)}</b></span>
-      <div class="cubuk-alan">
-        ${(degerleriYaz || i === enBuyukSira) && v.deger ? `<em>${v.deger.toLocaleString("tr-TR")}</em>` : ""}
-        <i style="height:${v.deger / enBuyuk * 100}%"></i>
-      </div>
-      <span class="etiket">${v.etiket}</span>
+  if (!enBuyuk) return BOS;
+  const zirve = veriler.findIndex(v => v.deger === enBuyuk);
+  return `<div class="saatler">${veriler.map((v, i) => `
+    <div class="${i === zirve ? "zirve" : ""}" tabindex="0" aria-label="Saat ${v.etiket}: ${tl(v.deger)}">
+      <span class="cubuk"><b>${tl(v.deger)}</b><i style="height:${v.deger / enBuyuk * 100}%"></i></span>
+      <span>${v.etiket}</span>
     </div>`).join("")}</div>`;
 }
 
-function tablo(basliklar, satirListesi) {
-  if (!satirListesi.length) return `<p class="bos">Bu gün için kayıt yok.</p>`;
-  return `<table><thead><tr>${basliklar.map(b => `<th scope="col">${b}</th>`).join("")}</tr></thead>
-    <tbody>${satirListesi.map(s => `<tr>${s.map(h => `<td>${h}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+function cizgiliListe(gruplar, alan, yazi) {
+  if (!gruplar.length) return BOS;
+  const enBuyuk = Math.max(...gruplar.map(g => g[alan]));
+  return `<ol class="cizgili">${gruplar.map(g => `
+    <li><span>${kacis(g.ad)}</span><span>${yazi(g)}</span><i style="width:${g[alan] / enBuyuk * 100}%"></i></li>`).join("")}</ol>`;
+}
+
+// sayiBas: bu sütundan sonrası sağa yaslanır
+function tablo(basliklar, satirListesi, sayiBas = 99) {
+  if (!satirListesi.length) return BOS;
+  const sinif = i => i >= sayiBas ? ` class="sayi"` : "";
+  return `<div class="tablo"><table><thead><tr>${basliklar.map((b, i) => `<th scope="col"${sinif(i)}>${b}</th>`).join("")}</tr></thead>
+    <tbody>${satirListesi.map(s => `<tr>${s.map((h, i) => `<td${sinif(i)}>${h}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 }
 
 /* ---------- Excel (CSV) ---------- */
@@ -165,7 +197,7 @@ function csvIndir() {
   const hucre = d => typeof d === "number" ? d : `"${String(d ?? "").replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""')}"`;
   const satirListesi = [["Tarih", "Saat", "Masa", "Ürün", "Kategori", "Adet", "Birim fiyat", "Tutar", "Garson", "Sonuç", "Not"]];
   gununKayitlari(gun).sort((a, b) => a.kapanis - b.kapanis).forEach(s => satirlar(s).forEach(u => satirListesi.push([
-    isoGun(gun), saat(s.kapanis), Number(s.masa), u.ad, u.kategori, u.adet, u.fiyat, u.fiyat * u.adet, s.garson, sonucMetni(s), s.not
+    isoGun(gun), saat(s.kapanis), masaAdi(s.masa), u.ad, u.kategori, u.adet, u.fiyat, u.fiyat * u.adet, s.garson, sonucMetni(s), s.not
   ])));
   if (satirListesi.length === 1) return bildir("Bu gün için kayıt yok");
 
@@ -199,9 +231,10 @@ function personeliBaslat() {
   });
 
   veri.personelIzle(liste => {
-    el("personelTablo").innerHTML = tablo(["İsim", "Durum", ""], liste.map(p => [
-      kacis(p.ad), p.aktif ? "Aktif" : "Kapalı",
-      `<button class="ikincil" data-uid="${kacis(p.uid)}" data-aktif="${p.aktif ? 0 : 1}">${p.aktif ? "Girişi kapat" : "Girişi aç"}</button>`
+    el("personelTablo").innerHTML = !liste.length ? `<p class="bos">Henüz garson yok. Aşağıdan ekleyebilirsin.</p>`
+      : tablo(["İsim", "Giriş", ""], liste.map(p => [
+      kacis(p.ad), p.aktif ? "Açık" : "Kapalı",
+      `<button data-uid="${kacis(p.uid)}" data-aktif="${p.aktif ? 0 : 1}">${p.aktif ? "Girişi kapat" : "Girişi aç"}</button>`
     ]));
   }, izlemeHatasi);
 }

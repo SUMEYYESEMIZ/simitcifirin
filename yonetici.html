@@ -3,62 +3,75 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Yönetici Paneli | Simitçi Fırın</title>
+  <title>Yönetici | Simitçi Fırın</title>
   <meta name="robots" content="noindex" />
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png" />
-  <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="panel.css" />
 </head>
-<body>
-  <p id="denemeNotu" class="deneme" hidden>Deneme modu: kayıtlar sadece bu tarayıcıda tutulur.</p>
-  <header class="panel-ust">
-    <img src="images/logo.webp" alt="" width="52" height="52" />
-    <h1>Yönetici Paneli</h1>
-    <nav><a href="garson.html">Garson paneli</a></nav>
+<body class="panel">
+  <header class="ust">
+    <span class="marka">Simitçi Fırın</span>
+    <nav aria-label="Panel menüsü">
+      <a href="#ozet" data-sekme="ozet">Günün özeti</a>
+      <a href="#urunler" data-sekme="urunler">Satılan ürünler</a>
+      <a href="#siparisler" data-sekme="siparisler">Siparişler</a>
+      <a href="#garsonlar" data-sekme="garsonlar">Garsonlar</a>
+      <a href="garson.html">Masalar</a>
+    </nav>
+    <span id="denemeNotu" class="deneme" hidden>Deneme modu</span>
+    <time id="saat"></time>
     <span id="kisiAdi"></span>
-    <button id="cikis" class="ikincil">Çıkış</button>
+    <button id="cikis">Çıkış</button>
   </header>
-  <main class="yonetici">
+
+  <main class="ekran rapor">
     <div class="rapor-ust">
-      <h2 id="raporBaslik">Günlük satış raporu</h2>
-      <div class="tarih">
-        <button id="onceki" class="ikincil" aria-label="Önceki gün">‹</button>
+      <h1 id="raporBaslik"></h1>
+      <div class="rapor-araclar">
         <input id="tarih" type="date" aria-label="Rapor tarihi" />
-        <button id="sonraki" class="ikincil" aria-label="Sonraki gün">›</button>
-        <button id="bugun" class="ikincil">Bugün</button>
-        <button id="csv" class="ikincil">Excel için indir</button>
-        <button id="yazdir" class="ikincil">Yazdır</button>
-        <button id="ornek" class="ikincil" hidden>Örnek satış ekle</button>
+        <button id="bugun">Bugün</button>
+        <button id="csv">Excel için indir</button>
+        <button id="yazdir">Yazdır</button>
+        <button id="ornek" hidden>Örnek satış ekle</button>
       </div>
     </div>
 
-    <section id="ozet" class="ozet" aria-label="Özet"></section>
+    <!-- Son 7 gün: hem grafik hem gün seçici -->
+    <div id="hafta" class="hafta" role="group" aria-label="Son 7 gün, gün seçmek için tıkla"></div>
 
-    <div class="iki">
-      <section class="kutu"><h2>Saatlere göre satış</h2><div id="saatlik"></div></section>
-      <section class="kutu"><h2>Son 7 gün</h2><div id="haftalik"></div></section>
-    </div>
-    <div class="iki">
-      <section class="kutu"><h2>Satılan ürünler</h2><div id="urunTablo" class="tablo"></div></section>
-      <div>
-        <section class="kutu"><h2>Kategoriler</h2><div id="kategoriTablo" class="tablo"></div></section>
-        <section class="kutu"><h2>Ödeme türü</h2><div id="odemeTablo" class="tablo"></div></section>
-        <section class="kutu"><h2>Garsonlar</h2><div id="garsonTablo" class="tablo"></div></section>
+    <section id="ozet" class="sekme">
+      <div id="kasa" class="kasa"></div>
+      <h2>Saatlere göre satış</h2>
+      <div id="saatlik"></div>
+      <div class="iki">
+        <div><h2>Kategoriler</h2><div id="kategoriTablo"></div></div>
+        <div><h2>En çok satanlar</h2><div id="enCok"></div></div>
       </div>
-    </div>
-    <section class="kutu"><h2>Gün içindeki siparişler</h2><div id="siparisTablo" class="tablo"></div></section>
-
-    <section class="kutu yazdirma-yok">
-      <h2>Garson hesapları</h2>
-      <form id="personelForm" class="personel-form" novalidate>
-        <div class="alan"><label for="pAd">İsim</label><input id="pAd" autocomplete="off" /></div>
-        <div class="alan"><label for="pSifre">Şifre (en az 6 karakter)</label><input id="pSifre" type="password" autocomplete="new-password" /></div>
-        <button class="btn">Garson ekle</button>
-      </form>
-      <p id="personelHata" class="hata-kutu" role="alert"></p>
-      <div id="personelTablo" class="tablo"></div>
+    </section>
+    <section id="urunler" class="sekme" hidden><h2>Satılan ürünler</h2><div id="urunTablo"></div></section>
+    <section id="siparisler" class="sekme" hidden><h2>Kapanan siparişler</h2><div id="siparisTablo"></div></section>
+    <section id="garsonlar" class="sekme" hidden>
+      <h2>Garson satışları</h2>
+      <div id="garsonTablo"></div>
+      <div class="yazdirma-yok">
+        <h2>Garson hesapları</h2>
+        <div id="personelTablo"></div>
+        <h2>Yeni garson</h2>
+        <form id="personelForm" class="personel-form" novalidate>
+          <label>İsim <input id="pAd" autocomplete="off" /></label>
+          <label>Şifre, en az 6 karakter <input id="pSifre" type="password" autocomplete="new-password" /></label>
+          <button class="ana-dugme">Garson ekle</button>
+        </form>
+        <p id="personelHata" class="hata" role="alert"></p>
+      </div>
     </section>
   </main>
+
+  <dialog id="pencere" class="pencere" aria-labelledby="pencereBaslik">
+    <h2 id="pencereBaslik"></h2>
+    <p id="pencereMetin"></p>
+    <div id="pencereDugmeler" class="pencere-dugmeler"></div>
+  </dialog>
 
   <div id="bildirim" class="bildirim" role="status"></div>
   <script src="ayarlar.js"></script>
